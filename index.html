@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuaNdrant Technologies Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --r:#B91C1C;--rd:#7F1D1D;--rl:#FEE2E2;--rxl:#FFF5F5;
+  --g:#15803D;--gl:#DCFCE7;--ga:#166534;
+  --a:#92400E;--al:#FEF3C7;
+  --b:#1E40AF;--bl:#DBEAFE;
+  --p:#5B21B6;--pl:#EDE9FE;
+  --s0:#F9FAFB;--s1:#F3F4F6;--s2:#E5E7EB;--s3:#D1D5DB;
+  --t1:#111827;--t2:#374151;--t3:#6B7280;--t4:#9CA3AF;
+  --w:#FFFFFF;
+  --rad:8px;--radl:12px;--radxl:16px;
+  --sh:0 1px 3px rgba(0,0,0,0.08);--shl:0 8px 32px rgba(0,0,0,0.14);
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--s0);color:var(--t1);font-size:14px}
+.screen{display:none;min-height:100vh}
+.screen.on{display:flex;flex-direction:column}
+
+/* LOGIN */
+#s-login{align-items:center;justify-content:center;background:var(--rd)}
+.lbox{background:var(--w);border-radius:var(--radxl);padding:40px;width:min(400px,94vw);box-shadow:var(--shl)}
+.llogo{text-align:center;margin-bottom:28px}
+.lmark{width:56px;height:56px;background:var(--rd);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:10px}
+.llogo h1{font-size:19px;font-weight:700;color:var(--t1)}
+.llogo p{font-size:12px;color:var(--t3);margin-top:3px}
+.rpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rbtn{border:1.5px solid var(--s2);background:var(--w);padding:14px 8px;border-radius:var(--rad);cursor:pointer;font-family:'Inter',sans-serif;text-align:center;transition:all .15s}
+.rbtn .ri{font-size:22px;margin-bottom:5px}
+.rbtn .rl{font-size:12px;font-weight:600;color:var(--t2)}
+.rbtn .rs{font-size:10px;color:var(--t4);margin-top:2px}
+.rbtn.on{border-color:var(--r);background:var(--rxl)}
+.rbtn.on .rl{color:var(--r)}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--t3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--s2);border-radius:var(--rad);font-size:13px;font-family:'Inter',sans-serif;color:var(--t1);background:var(--w);outline:none;transition:border .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--r);box-shadow:0 0 0 3px rgba(185,28,28,.1)}
+.fg input[readonly]{background:var(--s1);color:var(--t3)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-login{width:100%;padding:12px;background:var(--r);color:var(--w);border:none;border-radius:var(--rad);font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.btn-login:hover{background:var(--rd)}
+.hint{font-size:11px;color:var(--t4);margin-top:4px}
+.info-box{background:var(--bl);border:1px solid #BFDBFE;border-radius:var(--rad);padding:10px 14px;font-size:12px;color:var(--b);margin-bottom:14px}
+.warn-box{background:var(--al);border:1px solid #FCD34D;border-radius:var(--rad);padding:10px 14px;font-size:12px;color:var(--a);margin-bottom:14px}
+
+/* DEALER LAYOUT */
+#s-dealer{flex-direction:row}
+.sidebar{width:224px;background:var(--rd);display:flex;flex-direction:column;flex-shrink:0;min-height:100vh}
+.sb-top{padding:18px 14px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-brand{color:#fff;font-weight:700;font-size:14px;line-height:1.3}
+.sb-sub{font-size:10px;color:rgba(255,255,255,.5);margin-top:2px}
+.sb-nav{padding:10px 8px;flex:1}
+.sbl{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rad);color:rgba(255,255,255,.7);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:2px;border:none;background:transparent;width:100%;text-align:left;font-family:'Inter',sans-serif;transition:all .15s}
+.sbl .ico{font-size:15px;width:18px;text-align:center}
+.sbl:hover,.sbl.on{background:rgba(255,255,255,.13);color:#fff}
+.sb-bot{padding:10px 8px;border-top:1px solid rgba(255,255,255,.1)}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:var(--w);border-bottom:1px solid var(--s2);padding:0 22px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:50}
+.tbt{font-size:15px;font-weight:600}
+.content{padding:22px;flex:1}
+
+/* AGENT LAYOUT */
+#s-agent{background:var(--s0)}
+.atop{background:var(--rd);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.atop-who strong{display:block;color:#fff;font-size:15px;font-weight:700}
+.atop-who span{font-size:11px;color:rgba(255,255,255,.6)}
+.a-tabs{display:flex;gap:0;background:var(--s1);border-radius:var(--rad);padding:3px;margin-bottom:18px}
+.a-tab{flex:1;padding:8px;text-align:center;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--t3);border:none;background:transparent;font-family:'Inter',sans-serif;transition:all .15s}
+.a-tab.on{background:var(--w);color:var(--r);box-shadow:var(--sh)}
+.a-content{padding:16px 18px;flex:1}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--w);border-radius:var(--radl);padding:16px 14px;border:1px solid var(--s2);box-shadow:var(--sh)}
+.st-l{font-size:10px;font-weight:600;color:var(--t4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.st-v{font-size:22px;font-weight:700;color:var(--t1);line-height:1}
+.st-v.g{color:var(--g)}.st-v.r{color:var(--r)}.st-v.a{color:var(--a)}.st-v.b{color:var(--b)}
+
+/* CARDS */
+.card{background:var(--w);border-radius:var(--radl);border:1px solid var(--s2);box-shadow:var(--sh);overflow:hidden;margin-bottom:16px}
+.card-h{padding:13px 16px;border-bottom:1px solid var(--s2);display:flex;align-items:center;justify-content:space-between;background:var(--s0)}
+.cht{font-size:13px;font-weight:600;color:var(--t2)}
+.card-b{padding:16px}
+
+/* TABLES */
+.tbl-w{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:9px 13px;text-align:left;font-size:10px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--s2);background:var(--s0);white-space:nowrap}
+td{padding:10px 13px;border-bottom:1px solid var(--s1);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--s0)}
+
+/* BADGES */
+.b{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.bg{background:var(--gl);color:var(--ga)}.br{background:var(--rl);color:var(--r)}
+.ba{background:var(--al);color:var(--a)}.bb{background:var(--bl);color:var(--b)}
+.bp{background:var(--pl);color:var(--p)}.bs{background:var(--s1);color:var(--t3)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--rad);font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap}
+.btn-p{background:var(--r);color:#fff}.btn-p:hover{background:var(--rd)}
+.btn-g{background:var(--gl);color:var(--ga)}
+.btn-s{background:var(--s1);color:var(--t2);border:1px solid var(--s2)}.btn-s:hover{background:var(--s2)}
+.btn-d{background:var(--rl);color:var(--r)}
+.btn-b{background:var(--bl);color:var(--b)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-lg{padding:13px 20px;font-size:14px;border-radius:var(--radl)}
+.btn-full{width:100%;justify-content:center}
+
+/* SOURCE TAGS */
+.src-o{background:#FEE2E2;color:#991B1B;border-radius:4px;font-size:10px;font-weight:700;padding:2px 6px}
+.src-m{background:#DBEAFE;color:#1E40AF;border-radius:4px;font-size:10px;font-weight:700;padding:2px 6px}
+.src-own{background:#DCFCE7;color:#166534;border-radius:4px;font-size:10px;font-weight:700;padding:2px 6px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+.overlay.on{display:flex}
+.modal{background:var(--w);border-radius:var(--radxl);width:min(500px,100%);box-shadow:var(--shl);margin:auto}
+.modal-h{padding:18px 20px;border-bottom:1px solid var(--s2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--w);z-index:1}
+.modal-h h3{font-size:15px;font-weight:700}
+.modal-b{padding:20px}
+.modal-f{padding:14px 20px;border-top:1px solid var(--s2);display:flex;justify-content:flex-end;gap:8px;background:var(--s0)}
+
+/* SCANNER */
+.scan-box{border:2px dashed var(--s3);border-radius:var(--radl);padding:18px;text-align:center;cursor:pointer;background:var(--s0);position:relative;transition:all .2s}
+.scan-box:hover{border-color:var(--r);background:var(--rxl)}
+.scan-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.imei-ok{background:var(--gl);border-radius:var(--rad);padding:8px 12px;display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:600;color:var(--ga)}
+.imei-er{background:var(--rl);border-radius:var(--rad);padding:8px 12px;font-size:12px;font-weight:600;color:var(--r);margin-top:6px}
+
+/* COMM PREVIEW */
+.cp{background:var(--rxl);border:1px solid var(--rl);border-radius:var(--rad);padding:12px 14px;margin-top:8px}
+.cp-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--t2)}
+.cp-tot{display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-top:1px solid var(--rl);margin-top:6px;padding-top:8px;color:var(--r)}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 180px);min-height:400px}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--s0);border-radius:var(--radl) var(--radl) 0 0;border:1px solid var(--s2)}
+.msg{max-width:75%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg-them{background:var(--w);border:1px solid var(--s2);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.msg-me{background:var(--rd);color:#fff;align-self:flex-end;border-radius:12px 4px 12px 12px}
+.msg-meta{font-size:10px;margin-top:4px;opacity:.6}
+.msg-dealer{background:var(--bl);color:var(--b);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.chat-in{display:flex;gap:8px;padding:12px;background:var(--w);border:1px solid var(--s2);border-top:none;border-radius:0 0 var(--radl) var(--radl)}
+.chat-in input{flex:1;padding:10px 14px;border:1.5px solid var(--s2);border-radius:var(--rad);font-size:13px;font-family:'Inter',sans-serif;outline:none}
+.chat-in input:focus{border-color:var(--r)}
+.chat-thread{background:var(--s0);border-radius:var(--rad);padding:10px 14px;margin-bottom:8px;cursor:pointer;border:1px solid var(--s2);transition:background .15s}
+.chat-thread:hover{background:var(--rl)}
+.ct-name{font-size:13px;font-weight:600}
+.ct-preview{font-size:11px;color:var(--t3);margin-top:2px}
+.ct-badge{background:var(--r);color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:1px 7px}
+
+/* CATALOGUE BROWSER */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cat-card{background:var(--w);border:1px solid var(--s2);border-radius:var(--radl);padding:14px;transition:box-shadow .15s}
+.cat-card:hover{box-shadow:var(--shl)}
+.cat-brand{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t4);margin-bottom:4px}
+.cat-name{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:8px}
+.cat-specs{font-size:11px;color:var(--t3);margin-bottom:8px}
+.cat-price{font-size:15px;font-weight:700;color:var(--r)}
+.cat-sub{font-size:11px;color:var(--t3);margin-top:1px}
+
+/* UPLOAD ZONE */
+.upzone{border:2px dashed var(--s3);border-radius:var(--radl);padding:28px;text-align:center;cursor:pointer;background:var(--s0);position:relative;transition:all .2s;margin-bottom:14px}
+.upzone:hover{border-color:var(--r);background:var(--rxl)}
+.upzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upzone .up-ico{font-size:28px;margin-bottom:8px}
+.upzone p{font-size:13px;font-weight:500;color:var(--t2)}
+.upzone .up-sub{font-size:11px;color:var(--t4);margin-top:4px}
+.up-ok{background:var(--gl);border-radius:var(--rad);padding:8px 14px;font-size:12px;font-weight:600;color:var(--ga);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--t4)}
+.ei{font-size:32px;margin-bottom:10px;opacity:.5}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--t1);color:#fff;padding:10px 16px;border-radius:var(--rad);font-size:13px;z-index:999;transform:translateY(60px);opacity:0;transition:all .25s;pointer-events:none;max-width:320px;box-shadow:var(--shl)}
+#toast.on{transform:translateY(0);opacity:1}
+#toast.ok{background:var(--g)}
+#toast.er{background:var(--r)}
+
+@media(max-width:640px){.sidebar{display:none}.frow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen on" id="s-login">
+  <div class="lbox">
+    <div class="llogo">
+      <div class="lmark">⬛</div>
+      <h1>QuaNdrant Technologies</h1>
+      <p>Sales & Inventory Tracker</p>
+    </div>
+    <div id="login-info"></div>
+    <div class="rpick">
+      <button class="rbtn on" onclick="setRole('dealer',this)"><div class="ri">🏪</div><div class="rl">Dealer</div><div class="rs">Full access</div></button>
+      <button class="rbtn" onclick="setRole('agent',this)"><div class="ri">👤</div><div class="rl">Sales Agent</div><div class="rs">Record sales</div></button>
+    </div>
+    <div class="fg"><label>Name</label><input id="l-user" placeholder="Your full name"></div>
+    <div class="fg" id="l-pass-wrap"><label>Password</label><input type="password" id="l-pass" placeholder="Dealer password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="fg" id="l-pin-wrap" style="display:none"><label>Agent PIN</label><input id="l-pin" placeholder="4-digit PIN" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="fg" id="l-reg-wrap" style="display:none">
+      <label>Set Password (first-time setup)</label><input type="password" id="l-newpass" placeholder="Create dealer password">
+      <p class="hint">You are the first dealer — set your password now. This cannot be changed later without clearing data.</p>
+    </div>
+    <button class="btn-login" onclick="doLogin()" id="l-btn">Sign in →</button>
+    <p style="text-align:center;font-size:11px;color:var(--t4);margin-top:12px" id="l-hint"></p>
+  </div>
+</div>
+
+<!-- DEALER -->
+<div class="screen" id="s-dealer">
+  <div class="sidebar">
+    <div class="sb-top"><div class="sb-brand">⬛ QuaNdrant Technologies</div><div class="sb-sub" id="sb-name">Dealer</div></div>
+    <nav class="sb-nav">
+      <button class="sbl on" onclick="dTab('dash',this)"><span class="ico">📊</span>Dashboard</button>
+      <button class="sbl" onclick="dTab('inventory',this)"><span class="ico">📦</span>Inventory</button>
+      <button class="sbl" onclick="dTab('agents',this)"><span class="ico">👥</span>Agents</button>
+      <button class="sbl" onclick="dTab('sales',this)"><span class="ico">💰</span>Sales log</button>
+      <button class="sbl" onclick="dTab('catalogue',this)"><span class="ico">📋</span>Catalogue</button>
+      <button class="sbl" onclick="dTab('chat',this)"><span class="ico">💬</span>Chat <span id="dealer-unread" style="display:none" class="ct-badge">0</span></button>
+      <button class="sbl" onclick="dTab('upload',this)"><span class="ico">📤</span>Upload Catalogues</button>
+    </nav>
+    <div class="sb-bot"><button class="sbl" onclick="logout()"><span class="ico">🚪</span>Sign out</button></div>
+  </div>
+  <div class="main">
+    <div class="topbar"><span class="tbt" id="d-title">Dashboard</span><div id="d-actions"></div></div>
+    <div class="content" id="d-content"></div>
+  </div>
+</div>
+
+<!-- AGENT -->
+<div class="screen" id="s-agent">
+  <div class="atop">
+    <div class="atop-who"><strong id="a-name-top">Agent</strong><span>Sales Portal · QuaNdrant Technologies</span></div>
+    <button class="btn btn-s btn-sm" onclick="logout()">Sign out</button>
+  </div>
+  <div class="a-content">
+    <div class="a-tabs">
+      <button class="a-tab on" onclick="aTab('sale',this)">Record Sale</button>
+      <button class="a-tab" onclick="aTab('mysales',this)">My Sales</button>
+      <button class="a-tab" onclick="aTab('browse',this)">Catalogue</button>
+      <button class="a-tab" onclick="aTab('chat',this)">Chat <span id="agent-unread" style="display:none" class="ct-badge">0</span></button>
+    </div>
+    <div id="a-content"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="m-phone">
+  <div class="modal">
+    <div class="modal-h"><h3>Add Phone to Inventory</h3><button class="btn btn-s btn-sm" onclick="closeM('m-phone')">✕</button></div>
+    <div class="modal-b">
+      <div class="frow">
+        <div class="fg"><label>Brand</label><select id="pb"><option>Infinix</option><option>Tecno</option><option>Itel</option><option>Oppo</option><option>Samsung</option><option>Vivo</option><option>Redmi</option><option>Realme</option><option>ZTE</option><option>Villaon</option><option>Safaricom</option><option>Other</option></select></div>
+        <div class="fg"><label>Model</label><input id="pm" placeholder="e.g. Hot 60i 6+128"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>RAM (GB)</label><input type="number" id="pr" placeholder="6"></div>
+        <div class="fg"><label>ROM (GB)</label><input type="number" id="pro" placeholder="128"></div>
+      </div>
+      <div class="fg"><label>Source</label>
+        <select id="psrc" onchange="onSrcChange()">
+          <option value="onfon">Onfon Mobile</option>
+          <option value="mogo">Mogo</option>
+          <option value="own">Own Purchase</option>
+        </select>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Buy / Cost Price (KES)</label><input type="number" id="pbuy" placeholder="16700"></div>
+        <div class="fg"><label>Selling Price (KES)</label><input type="number" id="psel" placeholder="19500"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Total Commission (KES)</label><input type="number" id="pcomm" placeholder="3000" oninput="calcAC()"></div>
+        <div class="fg"><label>Agent Payout (60% — auto)</label><input type="number" id="pacomm" readonly placeholder="1800"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Stock Qty</label><input type="number" id="pqty" value="1" min="1"></div>
+        <div class="fg"><label>IMEI (optional now)</label><input id="pimei" placeholder="Enter or scan on sale"></div>
+      </div>
+      <div class="fg"><label>Assign to Agent</label><select id="pasgn"><option value="">— Unassigned —</option></select></div>
+      <div id="p-cat-pick" style="margin-top:8px"></div>
+    </div>
+    <div class="modal-f"><button class="btn btn-s" onclick="closeM('m-phone')">Cancel</button><button class="btn btn-p" onclick="savePhone()">Add Phone</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="m-agent">
+  <div class="modal">
+    <div class="modal-h"><h3>Register Agent</h3><button class="btn btn-s btn-sm" onclick="closeM('m-agent')">✕</button></div>
+    <div class="modal-b">
+      <div class="fg"><label>Full Name</label><input id="an" placeholder="e.g. Brian Otieno"></div>
+      <div class="frow">
+        <div class="fg"><label>Phone Number</label><input id="ap" placeholder="07XX XXX XXX"></div>
+        <div class="fg"><label>Area / Location</label><input id="al" placeholder="e.g. Westlands"></div>
+      </div>
+      <div class="fg"><label>Agent PIN (for login)</label><input id="apin" placeholder="4-digit PIN" maxlength="6"></div>
+      <p class="hint">Agent uses their name + PIN to log in.</p>
+    </div>
+    <div class="modal-f"><button class="btn btn-s" onclick="closeM('m-agent')">Cancel</button><button class="btn btn-p" onclick="saveAgent()">Register Agent</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="m-sale">
+  <div class="modal">
+    <div class="modal-h"><h3>Record Sale</h3><button class="btn btn-s btn-sm" onclick="closeM('m-sale')">✕</button></div>
+    <div class="modal-b" id="sale-modal-b"></div>
+    <div class="modal-f"><button class="btn btn-s" onclick="closeM('m-sale')">Cancel</button><button class="btn btn-p" onclick="submitSale('dealer')">Record Sale</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let phones   = JSON.parse(localStorage.getItem('qdt_phones')   || '[]');
+let agents   = JSON.parse(localStorage.getItem('qdt_agents')   || '[]');
+let sales    = JSON.parse(localStorage.getItem('qdt_sales')    || '[]');
+let msgs     = JSON.parse(localStorage.getItem('qdt_msgs')     || '[]');
+let catOnfon = JSON.parse(localStorage.getItem('qdt_catO')     || '[]');
+let catMogo  = JSON.parse(localStorage.getItem('qdt_catM')     || '[]');
+let dealerInfo = JSON.parse(localStorage.getItem('qdt_dealer') || 'null');
+let session  = JSON.parse(localStorage.getItem('qdt_session')  || 'null');
+let chatWith = null; // current chat thread agent id (dealer view)
+
+function persist(){
+  localStorage.setItem('qdt_phones',  JSON.stringify(phones));
+  localStorage.setItem('qdt_agents',  JSON.stringify(agents));
+  localStorage.setItem('qdt_sales',   JSON.stringify(sales));
+  localStorage.setItem('qdt_msgs',    JSON.stringify(msgs));
+}
+function persistCat(){
+  localStorage.setItem('qdt_catO', JSON.stringify(catOnfon));
+  localStorage.setItem('qdt_catM', JSON.stringify(catMogo));
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const fmt   = n => 'KES ' + Math.round(n||0).toLocaleString();
+const uid   = () => Date.now()+Math.random().toString(36).slice(2,5);
+const today = () => new Date().toISOString().slice(0,10);
+const ini   = n => n.trim().split(/\s+/).map(w=>w[0].toUpperCase()).join('').slice(0,2);
+const aName = id => { const a=agents.find(x=>x.id===id); return a?a.name:'—'; };
+const pName = id => { const p=phones.find(x=>x.id===id); return p?`${p.brand} ${p.model}`:'—'; };
+const srcTag = s => s==='onfon'?'<span class="src-o">ONFON</span>':s==='mogo'?'<span class="src-m">MOGO</span>':'<span class="src-own">OWN</span>';
+
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='on'+(type?' '+type:'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',2800);
+}
+function openM(id){document.getElementById(id).classList.add('on');}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+let loginRole='dealer';
+function setRole(r,el){
+  loginRole=r;
+  document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('l-pass-wrap').style.display=r==='dealer'?'block':'none';
+  document.getElementById('l-pin-wrap').style.display=r==='agent'?'block':'none';
+  const hasDealer=!!dealerInfo;
+  document.getElementById('l-reg-wrap').style.display=(r==='dealer'&&!hasDealer)?'block':'none';
+  document.getElementById('l-btn').textContent=(!hasDealer&&r==='dealer')?'Create Dealer Account →':'Sign in →';
+  renderLoginInfo();
+}
+function renderLoginInfo(){
+  const info=document.getElementById('login-info');
+  if(loginRole==='dealer'&&!dealerInfo){
+    info.innerHTML='<div class="info-box">No dealer account exists yet. You will be the first and only dealer.</div>';
+  } else if(loginRole==='agent'){
+    info.innerHTML=agents.length?'<div class="info-box">Enter your name and PIN registered by your dealer.</div>':'<div class="warn-box">No agents registered yet. Ask your dealer to add you.</div>';
+  } else { info.innerHTML=''; }
+}
+function doLogin(){
+  const user=document.getElementById('l-user').value.trim();
+  if(!user){toast('Enter your name','er');return;}
+  if(loginRole==='dealer'){
+    if(!dealerInfo){
+      const np=document.getElementById('l-newpass').value.trim();
+      if(!np||np.length<4){toast('Set a password (min 4 chars)','er');return;}
+      dealerInfo={name:user,pass:np};
+      localStorage.setItem('qdt_dealer',JSON.stringify(dealerInfo));
+      toast('Dealer account created!','ok');
+    }
+    const pass=document.getElementById('l-pass').value.trim();
+    if(pass!==dealerInfo.pass){toast('Wrong password','er');return;}
+    session={role:'dealer',name:user};
+  } else {
+    const pin=document.getElementById('l-pin').value.trim();
+    const ag=agents.find(a=>a.name.toLowerCase()===user.toLowerCase()&&a.pin===pin);
+    if(!ag){toast('Name or PIN not recognised','er');return;}
+    session={role:'agent',name:ag.name,agentId:ag.id};
+  }
+  localStorage.setItem('qdt_session',JSON.stringify(session));
+  session.role==='dealer'?showDealer():showAgent();
+}
+// init login UI
+renderLoginInfo();
+document.getElementById('l-pass-wrap').style.display=dealerInfo?'block':'none';
+document.getElementById('l-reg-wrap').style.display=dealerInfo?'none':'block';
+if(!dealerInfo) document.getElementById('l-btn').textContent='Create Dealer Account →';
+
+function logout(){
+  session=null; localStorage.removeItem('qdt_session');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-login').classList.add('on');
+  ['l-user','l-pass','l-pin'].forEach(id=>document.getElementById(id).value='');
+  renderLoginInfo();
+}
+if(session){session.role==='dealer'?showDealer():showAgent();}
+
+// ── DEALER ────────────────────────────────────────────────────────────────────
+function showDealer(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-dealer').classList.add('on');
+  document.getElementById('sb-name').textContent=session.name;
+  renderDash();
+}
+function dTab(tab,el){
+  document.querySelectorAll('.sbl').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const titles={dash:'Dashboard',inventory:'Inventory',agents:'Agents',sales:'Sales Log',catalogue:'Catalogue Browser',chat:'Agent Chat',upload:'Upload Catalogues'};
+  document.getElementById('d-title').textContent=titles[tab];
+  const fns={dash:renderDash,inventory:renderInventory,agents:renderAgents,sales:renderSalesLog,catalogue:renderCatalogue,chat:()=>renderDealerChat(),upload:renderUpload};
+  fns[tab]&&fns[tab]();
+}
+
+// Dashboard
+function renderDash(){
+  document.getElementById('d-actions').innerHTML='';
+  const now=new Date(),m=now.getMonth(),y=now.getFullYear();
+  const mo=sales.filter(s=>{const d=new Date(s.date);return d.getMonth()===m&&d.getFullYear()===y;});
+  const myE=mo.reduce((a,s)=>a+(s.myProfit||0),0);
+  const agE=mo.reduce((a,s)=>a+(s.agentComm||0),0);
+  const stock=phones.reduce((a,p)=>a+(p.stock||0),0);
+  const unread=msgs.filter(msg=>msg.to==='dealer'&&!msg.read).length;
+  document.getElementById('d-content').innerHTML=`
+    <div class="stats">
+      <div class="stat"><div class="st-l">Sales this month</div><div class="st-v b">${mo.length}</div></div>
+      <div class="stat"><div class="st-l">My earnings (month)</div><div class="st-v g">${fmt(myE)}</div></div>
+      <div class="stat"><div class="st-l">Agent commissions</div><div class="st-v a">${fmt(agE)}</div></div>
+      <div class="stat"><div class="st-l">Phones in stock</div><div class="st-v">${stock}</div></div>
+      <div class="stat"><div class="st-l">Agents registered</div><div class="st-v">${agents.length}</div></div>
+      <div class="stat"><div class="st-l">Unread messages</div><div class="st-v r">${unread}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-h"><span class="cht">Recent Sales</span></div>
+        ${sales.length?`<div class="tbl-w"><table><thead><tr><th>Date</th><th>Phone</th><th>Agent</th><th>My Profit</th></tr></thead><tbody>
+          ${sales.slice(0,6).map(s=>`<tr><td>${s.date}</td><td>${s.phoneName||pName(s.phoneId)}</td><td>${s.agentId?aName(s.agentId):'Direct'}</td><td><span class="b bg">${fmt(s.myProfit)}</span></td></tr>`).join('')}
+        </tbody></table></div>`:'<div class="empty"><div class="ei">📊</div><p>No sales yet</p></div>'}
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="cht">Top Agents — This Month</span></div>
+        ${agentBoard(mo)}
+      </div>
+    </div>`;
+}
+function agentBoard(mo){
+  const t={};
+  mo.forEach(s=>{if(s.agentId){t[s.agentId]=t[s.agentId]||{c:0,e:0};t[s.agentId].c++;t[s.agentId].e+=s.agentComm||0;}});
+  const rows=Object.entries(t).sort((a,b)=>b[1].c-a[1].c).slice(0,5);
+  if(!rows.length) return '<div class="empty"><div class="ei">🏆</div><p>No agent sales yet</p></div>';
+  return `<div class="tbl-w"><table><thead><tr><th>Agent</th><th>Sales</th><th>Earned</th></tr></thead><tbody>
+    ${rows.map(([id,d])=>`<tr><td>${aName(id)}</td><td><span class="b bb">${d.c}</span></td><td>${fmt(d.e)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+// Inventory
+function renderInventory(){
+  document.getElementById('d-actions').innerHTML=`<button class="btn btn-p btn-sm" onclick="openAddPhone()">+ Add Phone</button>`;
+  const rows=phones.length?phones.map(p=>`<tr>
+    <td><strong>${p.brand}</strong> ${p.model}</td>
+    <td>${srcTag(p.source)}</td>
+    <td>${p.ram||'?'}/${p.rom||'?'}GB</td>
+    <td>${fmt(p.buy)}</td><td>${fmt(p.sell)}</td>
+    <td>${fmt(p.comm)}</td>
+    <td><span class="b ba">${fmt(p.agentComm)}</span></td>
+    <td><span class="b ${(p.stock||0)>0?'bg':'br'}">${p.stock||0} unit${p.stock!==1?'s':''}</span></td>
+    <td>${p.agentId?`<span class="b bb">${aName(p.agentId)}</span>`:'<span class="b bs">Unassigned</span>'}</td>
+    <td>${p.imei?`<span style="font-size:10px;font-family:monospace;color:var(--t3)">${p.imei}</span>`:'—'}</td>
+    <td><button class="btn btn-d btn-sm" onclick="delPhone('${p.id}')">Remove</button></td>
+  </tr>`).join(''):`<tr><td colspan="11"><div class="empty"><div class="ei">📦</div><p>No phones in inventory</p></div></td></tr>`;
+  document.getElementById('d-content').innerHTML=`<div class="card"><div class="tbl-w"><table>
+    <thead><tr><th>Phone</th><th>Source</th><th>Specs</th><th>Cost</th><th>Sell Price</th><th>Commission</th><th>Agent (60%)</th><th>Stock</th><th>Agent</th><th>IMEI</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div></div>`;
+}
+function openAddPhone(){
+  calcAC();
+  const sel=document.getElementById('pasgn');
+  sel.innerHTML='<option value="">— Unassigned —</option>';
+  agents.forEach(a=>sel.innerHTML+=`<option value="${a.id}">${a.name}</option>`);
+  document.getElementById('p-cat-pick').innerHTML='';
+  openM('m-phone');
+}
+function onSrcChange(){
+  const src=document.getElementById('psrc').value;
+  const cat=src==='onfon'?catOnfon:src==='mogo'?catMogo:[];
+  const div=document.getElementById('p-cat-pick');
+  if(!cat.length){div.innerHTML='';return;}
+  div.innerHTML=`<div class="fg"><label>Auto-fill from ${src==='onfon'?'Onfon':'Mogo'} Catalogue</label>
+    <select onchange="fillFromCat(this,'${src}')">
+      <option value="">— Select to auto-fill —</option>
+      ${cat.map((r,i)=>`<option value="${i}">${r.brand||''} ${r.model||r.name||''} (${r.rrp?'KES '+r.rrp:''})</option>`).join('')}
+    </select></div>`;
+}
+function fillFromCat(sel,src){
+  const cat=src==='onfon'?catOnfon:catMogo;
+  const r=cat[parseInt(sel.value)];
+  if(!r)return;
+  if(r.brand) document.getElementById('pb').value=r.brand;
+  if(r.model||r.name) document.getElementById('pm').value=r.model||r.name;
+  if(r.ram) document.getElementById('pr').value=r.ram;
+  if(r.rom) document.getElementById('pro').value=r.rom;
+  if(r.rrp) document.getElementById('psel').value=r.rrp;
+  if(r.deposit) document.getElementById('pbuy').value=r.deposit;
+  if(r.margin||r.comm){const c=r.margin||r.comm;document.getElementById('pcomm').value=c;calcAC();}
+}
+function calcAC(){const c=parseFloat(document.getElementById('pcomm').value)||0;document.getElementById('pacomm').value=Math.round(c*.6);}
+function savePhone(){
+  const model=document.getElementById('pm').value.trim();
+  if(!model){toast('Enter a model name','er');return;}
+  phones.push({
+    id:uid(),brand:document.getElementById('pb').value,model,
+    ram:document.getElementById('pr').value,rom:document.getElementById('pro').value,
+    source:document.getElementById('psrc').value,
+    buy:parseFloat(document.getElementById('pbuy').value)||0,
+    sell:parseFloat(document.getElementById('psel').value)||0,
+    comm:parseFloat(document.getElementById('pcomm').value)||0,
+    agentComm:parseFloat(document.getElementById('pacomm').value)||0,
+    stock:parseInt(document.getElementById('pqty').value)||1,
+    imei:document.getElementById('pimei').value.trim(),
+    agentId:document.getElementById('pasgn').value
+  });
+  persist();closeM('m-phone');toast('Phone added ✓','ok');renderInventory();
+  ['pm','pr','pro','pbuy','psel','pcomm','pacomm','pimei'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pqty').value=1;
+}
+function delPhone(id){if(confirm('Remove this phone?')){phones=phones.filter(p=>p.id!==id);persist();renderInventory();}}
+
+// Agents
+function renderAgents(){
+  document.getElementById('d-actions').innerHTML=`<button class="btn btn-p btn-sm" onclick="openM('m-agent')">+ Add Agent</button>`;
+  if(!agents.length){document.getElementById('d-content').innerHTML='<div class="empty" style="padding:80px"><div class="ei">👥</div><p>No agents yet</p></div>';return;}
+  const cards=agents.map(a=>{
+    const aS=sales.filter(s=>s.agentId===a.id);
+    const earned=aS.reduce((x,s)=>x+(s.agentComm||0),0);
+    const held=phones.filter(p=>p.agentId===a.id).reduce((x,p)=>x+(p.stock||0),0);
+    const unread=msgs.filter(m=>m.from===a.id&&!m.read).length;
+    return `<div class="card" style="padding:16px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--rl);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--r);flex-shrink:0">${ini(a.name)}</div>
+        <div><div style="font-weight:700;font-size:14px">${a.name}${unread?` <span class="ct-badge">${unread}</span>`:''}</div>
+          <div style="font-size:11px;color:var(--t3)">${a.phone||'No phone'} ${a.location?'· '+a.location:''}</div>
+          <div style="font-size:10px;color:var(--t4)">PIN: ${a.pin}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+        ${[['Sales',aS.length,'b'],['Earned','KES '+Math.round(earned).toLocaleString(),'g'],['Holding',held,'r']].map(([l,v,c])=>`
+        <div style="background:var(--s0);border-radius:6px;padding:8px;text-align:center">
+          <div style="font-size:9px;color:var(--t4);font-weight:600;text-transform:uppercase">${l}</div>
+          <div style="font-size:13px;font-weight:700;color:var(--${c})">${v}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-b btn-sm" onclick="openDealerChatWith('${a.id}')">💬 Chat</button>
+        <button class="btn btn-d btn-sm" onclick="delAgent('${a.id}')">Remove</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('d-content').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">${cards.join('')}</div>`;
+}
+function saveAgent(){
+  const name=document.getElementById('an').value.trim();
+  const pin=document.getElementById('apin').value.trim();
+  if(!name){toast('Enter agent name','er');return;}
+  if(!pin){toast('Set a PIN','er');return;}
+  if(agents.find(a=>a.pin===pin)){toast('PIN already in use','er');return;}
+  agents.push({id:uid(),name,phone:document.getElementById('ap').value.trim(),location:document.getElementById('al').value.trim(),pin});
+  persist();closeM('m-agent');toast(`${name} registered ✓`,'ok');renderAgents();
+  ['an','ap','al','apin'].forEach(id=>document.getElementById(id).value='');
+}
+function delAgent(id){if(confirm('Remove this agent?')){agents=agents.filter(a=>a.id!==id);persist();renderAgents();}}
+
+// Sales Log
+function renderSalesLog(){
+  document.getElementById('d-actions').innerHTML=`<button class="btn btn-p btn-sm" onclick="openDealerSale()">+ Record Sale</button>`;
+  const now=new Date(),m=now.getMonth(),y=now.getFullYear();
+  const mo=sales.filter(s=>{const d=new Date(s.date);return d.getMonth()===m&&d.getFullYear()===y;});
+  const myT=mo.reduce((a,s)=>a+(s.myProfit||0),0);
+  const agT=mo.reduce((a,s)=>a+(s.agentComm||0),0);
+  const rows=sales.length?sales.map(s=>`<tr>
+    <td>${s.date}</td>
+    <td><strong>${s.phoneName||pName(s.phoneId)}</strong><br><span style="font-size:10px;color:var(--t4);font-family:monospace">${s.imei?'IMEI: '+s.imei:''}</span></td>
+    <td>${s.clientName||'—'}</td><td>${s.clientId||'—'}</td>
+    <td>${s.agentId?`<span class="b bb">${aName(s.agentId)}</span>`:'Direct'}</td>
+    <td>${fmt(s.price)}</td>
+    <td><span class="b ba">${fmt(s.agentComm)}</span></td>
+    <td><span class="b bg" style="font-weight:700">${fmt(s.myProfit)}</span></td>
+    <td><button class="btn btn-d btn-sm" onclick="delSale('${s.id}')">Del</button></td>
+  </tr>`).join(''):`<tr><td colspan="9"><div class="empty"><div class="ei">💰</div><p>No sales yet</p></div></td></tr>`;
+  document.getElementById('d-content').innerHTML=`
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><div class="st-l">My Earnings (month)</div><div class="st-v g">${fmt(myT)}</div></div>
+      <div class="stat"><div class="st-l">Agent Commissions</div><div class="st-v a">${fmt(agT)}</div></div>
+      <div class="stat"><div class="st-l">Sales this month</div><div class="st-v b">${mo.length}</div></div>
+    </div>
+    <div class="card"><div class="tbl-w"><table>
+      <thead><tr><th>Date</th><th>Phone / IMEI</th><th>Client</th><th>Client ID</th><th>Agent</th><th>Price</th><th>Agent Comm.</th><th>My Profit</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div></div>`;
+}
+function openDealerSale(){buildSaleForm('dealer-modal');openM('m-sale');}
+function delSale(id){if(confirm('Delete sale?')){sales=sales.filter(s=>s.id!==id);persist();renderSalesLog();}}
+
+// Catalogue Browser
+function renderCatalogue(){
+  document.getElementById('d-actions').innerHTML='';
+  const all=[...catOnfon.map(r=>({...r,_src:'onfon'})),...catMogo.map(r=>({...r,_src:'mogo'}))];
+  if(!all.length){
+    document.getElementById('d-content').innerHTML=`<div class="empty" style="padding:80px"><div class="ei">📋</div><p>No catalogues uploaded yet</p><p style="font-size:12px;margin-top:6px">Go to "Upload Catalogues" to load Onfon & Mogo files</p></div>`;
+    return;
+  }
+  const cards=all.map(r=>`<div class="cat-card">
+    <div class="cat-brand">${r.brand||''} ${srcTag(r._src)}</div>
+    <div class="cat-name">${r.model||r.name||'—'}</div>
+    <div class="cat-specs">${r.ram?r.ram+'GB RAM':''} ${r.rom?'/ '+r.rom+'GB ROM':''}</div>
+    <div class="cat-price">${r.rrp?fmt(r.rrp):''}</div>
+    <div class="cat-sub">${r.deposit?'Deposit: '+fmt(r.deposit):''} ${r.margin?'· Margin: '+fmt(r.margin):''}</div>
+  </div>`).join('');
+  document.getElementById('d-content').innerHTML=`<div style="margin-bottom:14px;font-size:13px;color:var(--t3)">${all.length} phones across both catalogues</div><div class="cat-grid">${cards}</div>`;
+}
+
+// Upload Catalogues
+function renderUpload(){
+  document.getElementById('d-actions').innerHTML='';
+  document.getElementById('d-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card">
+        <div class="card-h"><span class="cht">🔴 Onfon Catalogue</span></div>
+        <div class="card-b">
+          ${catOnfon.length?`<div class="up-ok">✓ Loaded — ${catOnfon.length} phones</div>`:''}
+          <div class="upzone">
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="loadCat(this,'onfon')">
+            <div class="up-ico">📤</div>
+            <p>Upload Onfon Excel file</p>
+            <div class="up-sub">ONFON_RRP_CATALOGUE.xlsx</div>
+          </div>
+          <p class="hint">Columns expected: Device Name, Model, RAM, ROM, Daily Payment, Deposit, Retail Price, Margin</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="cht">🔵 Mogo Catalogue</span></div>
+        <div class="card-b">
+          ${catMogo.length?`<div class="up-ok">✓ Loaded — ${catMogo.length} phones</div>`:''}
+          <div class="upzone">
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="loadCat(this,'mogo')">
+            <div class="up-ico">📤</div>
+            <p>Upload Mogo Excel file</p>
+            <div class="up-sub">Retail_Pricing.xlsx</div>
+          </div>
+          <p class="hint">Columns expected: Brand, Model, Name, RRP, Deposit, Daily Payment (12 Months)</p>
+        </div>
+      </div>
+    </div>
+    <div class="info-box" style="margin-top:4px">Upload the Excel versions of the catalogues you shared. The system will auto-read the columns and populate the phone catalogue for browsing and auto-fill.</div>`;
+}
+
+function loadCat(input, src){
+  const file=input.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const raw=XLSX.utils.sheet_to_json(ws,{defval:''});
+      let parsed=[];
+      if(src==='onfon'){
+        parsed=raw.filter(r=>(r['Device Name']||r['Brand']||r['DEVICE NAME'])).map(r=>({
+          brand:(r['Device Name']||r['Brand']||r['DEVICE\nName']||'').toString().trim(),
+          model:(r['Model']||r['MODEL']||'').toString().trim(),
+          ram:parseNum(r['RAM']),
+          rom:parseNum(r['ROM']),
+          daily:parseNum(r['Daily Payment']||r['Daily\nPayment']||r['DAILY PAYMENT']),
+          deposit:parseNum(r['Deposit']||r['DEPOSIT']),
+          rrp:parseNum(r['Retail Price']||r['Retail\nPrice']||r['RETAIL PRICE']),
+          margin:parseNum(r['Margin']||r['MARGIN']),
+          comm:parseNum(r['Margin']||r['MARGIN'])
+        })).filter(r=>r.brand&&r.model);
+      } else {
+        parsed=raw.filter(r=>(r['Name']||r['Model']||r['Brand'])).map(r=>({
+          brand:(r['Brand']||'').toString().trim(),
+          model:(r['Model']||'').toString().trim(),
+          name:(r['Name']||'').toString().trim(),
+          rrp:parseNum(r['RRP']||r['rrp']),
+          deposit:parseNum(r['Deposit']||r['deposit']),
+          daily6:parseNum(r['Daily Payment (6 Months)']||r['Daily Payment (6\nMonths)']),
+          daily9:parseNum(r['Daily Payment (9 Months)']||r['Daily Payment (9\nMonths)']),
+          daily12:parseNum(r['Daily Payment (12 Months)']||r['Daily Payment \n(12 Months)']),
+          margin:parseNum(r['RRP'])*0.1
+        })).filter(r=>(r.brand||r.model||r.name)&&r.rrp);
+      }
+      if(src==='onfon') catOnfon=parsed; else catMogo=parsed;
+      persistCat();
+      toast(`${src==='onfon'?'Onfon':'Mogo'} catalogue loaded — ${parsed.length} phones ✓`,'ok');
+      renderUpload();
+    }catch(err){toast('Could not read file. Make sure it is a valid Excel file.','er');console.error(err);}
+  };
+  reader.readAsBinaryString(file);
+}
+function parseNum(v){const n=parseFloat((v||'').toString().replace(/[^0-9.]/g,''));return isNaN(n)?0:n;}
+
+// ── SALE FORM ─────────────────────────────────────────────────────────────────
+function buildSaleForm(ctx){
+  const avail=phones.filter(p=>(p.stock||0)>0);
+  const pOpts=avail.map(p=>`<option value="${p.id}">${srcTag(p.source).replace(/<[^>]+>/g,'')} ${p.brand} ${p.model} (stock: ${p.stock})</option>`).join('');
+  const agSel=ctx==='agent'?
+    `<div class="fg"><label>Agent</label><input value="${session.name}" readonly></div>`:
+    `<div class="fg"><label>Selling Agent</label><select id="sf-ag"><option value="">Direct (no agent)</option>${agents.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></div>`;
+  const html=`
+    <div class="fg"><label>Phone Being Sold</label>
+      <select id="sf-ph" onchange="onSFPick()">${avail.length?'<option value="">— Select phone —</option>'+pOpts:'<option>No phones in stock</option>'}</select>
+    </div>
+    ${agSel}
+    <div class="frow">
+      <div class="fg"><label>Client Full Name</label><input id="sf-cn" placeholder="e.g. Grace Wanjiru"></div>
+      <div class="fg"><label>Client ID / Passport</label><input id="sf-ci" placeholder="National ID number"></div>
+    </div>
+    <div class="fg"><label>IMEI Number</label>
+      <div class="scan-box">
+        <input type="file" accept="image/*" capture="environment" onchange="handleScan(this)">
+        <div style="font-size:26px;margin-bottom:6px">📷</div>
+        <p style="font-size:13px;font-weight:500;color:var(--t2)">Tap to scan IMEI QR / barcode</p>
+        <p style="font-size:11px;color:var(--t4);margin-top:3px">Camera will open on mobile</p>
+      </div>
+      <input id="sf-imei" placeholder="Or type IMEI manually" style="margin-top:6px;width:100%;padding:9px 12px;border:1.5px solid var(--s2);border-radius:var(--rad);font-size:13px;font-family:Inter,sans-serif;outline:none" oninput="chkImei(this.value)">
+      <div id="imei-st"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Sale Price (KES)</label><input type="number" id="sf-pr" oninput="sfCalc()"></div>
+      <div class="fg"><label>Date</label><input type="date" id="sf-dt" value="${today()}"></div>
+    </div>
+    <div id="sf-cc"></div>
+    <div class="fg" style="margin-top:10px"><label>Notes (optional)</label><input id="sf-nt" placeholder="e.g. Cash payment, client from Kasarani"></div>`;
+  if(ctx==='dealer-modal') document.getElementById('sale-modal-b').innerHTML=html;
+  else document.getElementById('a-content').innerHTML=`<div style="max-width:480px;margin:0 auto"><div class="card"><div class="card-b">${html}</div></div><button class="btn btn-p btn-lg btn-full" style="margin-top:12px" onclick="submitSale('agent')">Submit Sale ✓</button></div>`;
+}
+function onSFPick(){
+  const p=phones.find(x=>x.id===document.getElementById('sf-ph').value);
+  if(!p)return;
+  document.getElementById('sf-pr').value=p.sell||'';
+  if(p.imei) document.getElementById('sf-imei').value=p.imei;
+  if(p.agentId){const ag=document.getElementById('sf-ag');if(ag)ag.value=p.agentId;}
+  sfCalc();
+}
+function sfCalc(){
+  const pid=document.getElementById('sf-ph').value;
+  const p=phones.find(x=>x.id===pid);
+  if(!p)return;
+  const pr=parseFloat(document.getElementById('sf-pr').value)||p.sell||0;
+  const ac=p.agentComm||0;
+  const my=pr-(p.buy||0)-ac;
+  document.getElementById('sf-cc').innerHTML=`<div class="cp">
+    <div class="cp-row"><span>Total commission</span><span>${fmt(p.comm)}</span></div>
+    <div class="cp-row"><span>Agent gets (60%)</span><span>${fmt(ac)}</span></div>
+    <div class="cp-row"><span>Cost price</span><span>${fmt(p.buy)}</span></div>
+    <div class="cp-tot"><span>Your profit</span><span>${fmt(my)}</span></div>
+  </div>`;
+}
+function handleScan(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const c=document.createElement('canvas');
+      c.width=img.width;c.height=img.height;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+      const data=ctx.getImageData(0,0,c.width,c.height);
+      if(typeof jsQR!=='undefined'){
+        const code=jsQR(data.data,data.width,data.height);
+        if(code&&code.data){
+          const val=code.data.replace(/\D/g,'').slice(0,17)||code.data.trim();
+          document.getElementById('sf-imei').value=val;
+          chkImei(val);
+          toast('IMEI scanned: '+val,'ok');
+        }else{toast('No QR code detected — type IMEI manually','er');}
+      }else{toast('QR library loading, try again','er');}
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function chkImei(val){
+  const st=document.getElementById('imei-st');if(!st)return;
+  if(!val||val.length<6){st.innerHTML='';return;}
+  const dup=sales.find(s=>s.imei===val);
+  st.innerHTML=dup?
+    `<div class="imei-er">⚠️ This IMEI was already sold on ${dup.date} to ${dup.clientName||'unknown'}</div>`:
+    `<div class="imei-ok">✓ IMEI looks good</div>`;
+}
+function submitSale(ctx){
+  const pid=document.getElementById('sf-ph').value;
+  const cn=document.getElementById('sf-cn').value.trim();
+  const ci=document.getElementById('sf-ci').value.trim();
+  const imei=document.getElementById('sf-imei').value.trim();
+  const pr=parseFloat(document.getElementById('sf-pr').value)||0;
+  const dt=document.getElementById('sf-dt').value||today();
+  const nt=document.getElementById('sf-nt').value.trim();
+  const agId=ctx==='agent'?session.agentId:(document.getElementById('sf-ag')?.value||'');
+  if(!pid){toast('Select a phone','er');return;}
+  if(!cn){toast('Enter client name','er');return;}
+  if(!ci){toast('Enter client ID','er');return;}
+  if(!imei){toast('Enter or scan the IMEI number','er');return;}
+  const p=phones.find(x=>x.id===pid);
+  const ac=p.agentComm||0;
+  const my=pr-(p.buy||0)-ac;
+  sales.unshift({id:uid(),phoneId:pid,phoneName:`${p.brand} ${p.model}`,agentId:agId,clientName:cn,clientId:ci,imei,price:pr,agentComm:ac,myProfit:my,date:dt,notes:nt});
+  p.stock=Math.max(0,(p.stock||1)-1);
+  persist();
+  if(ctx==='dealer-modal'){closeM('m-sale');renderSalesLog();}
+  else{aTab('mysales',document.querySelectorAll('.a-tab')[1]);}
+  toast(`Sale recorded! Profit: ${fmt(my)}`,'ok');
+}
+
+// ── CHAT ─────────────────────────────────────────────────────────────────────
+function renderDealerChat(agentId){
+  chatWith=agentId||null;
+  const threads=agents.map(a=>{
+    const last=msgs.filter(m=>m.from===a.id||m.to===a.id).slice(-1)[0];
+    const unread=msgs.filter(m=>m.from===a.id&&!m.read).length;
+    return {a,last,unread};
+  });
+  const threadHTML=threads.length?threads.map(({a,last,unread})=>`
+    <div class="chat-thread ${chatWith===a.id?'on':''}" onclick="renderDealerChat('${a.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="ct-name">${a.name}</div>
+        ${unread?`<span class="ct-badge">${unread}</span>`:''}
+      </div>
+      <div class="ct-preview">${last?(last.from==='dealer'?'You: ':'')+last.text.slice(0,50):'No messages yet'}</div>
+    </div>`).join(''):'<div class="empty" style="padding:24px"><div class="ei">👥</div><p>No agents registered</p></div>';
+
+  let msgHTML='';
+  if(chatWith){
+    const thread=msgs.filter(m=>(m.from===chatWith&&m.to==='dealer')||(m.from==='dealer'&&m.to===chatWith));
+    msgs.filter(m=>m.from===chatWith&&!m.read).forEach(m=>m.read=true);
+    persist(); updateUnread();
+    msgHTML=thread.length?thread.map(m=>`<div class="msg ${m.from==='dealer'?'msg-me':'msg-them'}">
+      ${m.text}<div class="msg-meta">${m.time}</div>
+    </div>`).join(''):'<div class="empty"><div class="ei">💬</div><p>No messages yet — say hello!</p></div>';
+  }
+
+  document.getElementById('d-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:240px 1fr;gap:16px;height:calc(100vh-180px)">
+      <div class="card" style="overflow-y:auto;padding:12px">${threadHTML}</div>
+      ${chatWith?`<div class="chat-wrap">
+        <div class="chat-msgs" id="chat-msgs">${msgHTML}</div>
+        <div class="chat-in">
+          <input id="chat-txt" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMsg('dealer')">
+          <button class="btn btn-p" onclick="sendMsg('dealer')">Send</button>
+        </div>
+      </div>`:`<div class="empty" style="padding:80px"><div class="ei">💬</div><p>Select an agent to chat</p></div>`}
+    </div>`;
+  if(chatWith){const m=document.getElementById('chat-msgs');if(m)m.scrollTop=m.scrollHeight;}
+}
+function openDealerChatWith(agentId){
+  document.querySelectorAll('.sbl').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.sbl')[5].classList.add('on');
+  document.getElementById('d-title').textContent='Agent Chat';
+  renderDealerChat(agentId);
+}
+function sendMsg(role){
+  const inp=document.getElementById('chat-txt');
+  const text=inp.value.trim();if(!text)return;
+  const now=new Date();
+  const time=now.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  if(role==='dealer'){
+    msgs.push({id:uid(),from:'dealer',to:chatWith,text,time,read:false});
+  } else {
+    msgs.push({id:uid(),from:session.agentId,to:'dealer',text,time,read:false});
+  }
+  persist();inp.value='';
+  if(role==='dealer') renderDealerChat(chatWith);
+  else renderAgentChat();
+}
+function updateUnread(){
+  const du=msgs.filter(m=>m.to==='dealer'&&!m.read).length;
+  const dub=document.getElementById('dealer-unread');
+  if(dub){dub.style.display=du?'inline':'none';dub.textContent=du;}
+  if(session&&session.role==='agent'){
+    const au=msgs.filter(m=>m.to===session.agentId&&!m.read).length;
+    const aub=document.getElementById('agent-unread');
+    if(aub){aub.style.display=au?'inline':'none';aub.textContent=au;}
+  }
+}
+setInterval(updateUnread,3000);
+
+// ── AGENT ─────────────────────────────────────────────────────────────────────
+function showAgent(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-agent').classList.add('on');
+  document.getElementById('a-name-top').textContent=session.name;
+  aTab('sale',document.querySelector('.a-tab'));
+  updateUnread();
+}
+function aTab(tab,el){
+  document.querySelectorAll('.a-tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  if(tab==='sale') buildSaleForm('agent');
+  if(tab==='mysales') renderAgentSales();
+  if(tab==='browse') renderAgentCatalogue();
+  if(tab==='chat') renderAgentChat();
+}
+function renderAgentSales(){
+  const mySales=sales.filter(s=>s.agentId===session.agentId);
+  const earned=mySales.reduce((a,s)=>a+(s.agentComm||0),0);
+  const now=new Date(),m=now.getMonth(),y=now.getFullYear();
+  const moE=mySales.filter(s=>{const d=new Date(s.date);return d.getMonth()===m&&d.getFullYear()===y;}).reduce((a,s)=>a+(s.agentComm||0),0);
+  const rows=mySales.length?mySales.map(s=>`<tr>
+    <td>${s.date}</td><td>${s.phoneName||pName(s.phoneId)}</td>
+    <td>${s.clientName}</td>
+    <td style="font-size:10px;font-family:monospace;color:var(--t3)">${s.imei||'—'}</td>
+    <td><span class="b bg">${fmt(s.agentComm)}</span></td>
+  </tr>`).join(''):`<tr><td colspan="5"><div class="empty"><div class="ei">📋</div><p>No sales yet</p></div></td></tr>`;
+  document.getElementById('a-content').innerHTML=`
+    <div class="stats" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+      <div class="stat"><div class="st-l">Earned this month</div><div class="st-v g">${fmt(moE)}</div></div>
+      <div class="stat"><div class="st-l">Total earned</div><div class="st-v a">${fmt(earned)}</div></div>
+    </div>
+    <div class="card"><div class="tbl-w"><table>
+      <thead><tr><th>Date</th><th>Phone</th><th>Client</th><th>IMEI</th><th>My Commission</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div></div>`;
+}
+function renderAgentCatalogue(){
+  const all=[...catOnfon.map(r=>({...r,_src:'onfon'})),...catMogo.map(r=>({...r,_src:'mogo'}))];
+  if(!all.length){document.getElementById('a-content').innerHTML='<div class="empty" style="padding:60px"><div class="ei">📋</div><p>No catalogue loaded yet</p><p style="font-size:12px;margin-top:4px">Ask your dealer to upload the catalogues</p></div>';return;}
+  const cards=all.map(r=>`<div class="cat-card">
+    <div class="cat-brand">${r.brand||''} ${srcTag(r._src)}</div>
+    <div class="cat-name">${r.model||r.name||'—'}</div>
+    <div class="cat-specs">${r.ram?r.ram+'GB RAM':''} ${r.rom?'/ '+r.rom+'GB ROM':''}</div>
+    <div class="cat-price">${r.rrp?fmt(r.rrp):''}</div>
+    <div class="cat-sub">${r.deposit?'Deposit: '+fmt(r.deposit):''}</div>
+  </div>`).join('');
+  document.getElementById('a-content').innerHTML=`<div style="font-size:12px;color:var(--t3);margin-bottom:10px">${all.length} phones from Onfon & Mogo</div><div class="cat-grid">${cards}</div>`;
+}
+function renderAgentChat(){
+  const thread=msgs.filter(m=>(m.from===session.agentId&&m.to==='dealer')||(m.from==='dealer'&&m.to===session.agentId));
+  msgs.filter(m=>m.from==='dealer'&&m.to===session.agentId&&!m.read).forEach(m=>m.read=true);
+  persist(); updateUnread();
+  const msgHTML=thread.length?thread.map(m=>`<div class="msg ${m.from==='dealer'?'msg-dealer':'msg-me'}">
+    ${m.text}<div class="msg-meta">${m.time}</div>
+  </div>`).join(''):'<div class="empty"><div class="ei">💬</div><p>Send a message to your dealer</p></div>';
+  document.getElementById('a-content').innerHTML=`
+    <div class="chat-wrap">
+      <div class="chat-msgs" id="chat-msgs">${msgHTML}</div>
+      <div class="chat-in">
+        <input id="chat-txt" placeholder="Ask your dealer a question…" onkeydown="if(event.key==='Enter')sendMsg('agent')">
+        <button class="btn btn-p" onclick="sendMsg('agent')">Send</button>
+      </div>
+    </div>`;
+  const cm=document.getElementById('chat-msgs');if(cm)cm.scrollTop=cm.scrollHeight;
+}
+</script>
+</body>
+</html>
